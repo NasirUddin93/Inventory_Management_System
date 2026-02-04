@@ -1,0 +1,399 @@
+openapi: 3.0.3
+info:
+  title: Inventory Management System API
+  version: 1.0.0
+  description: API specification for core inventory workflows.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          nullable: true
+    PurchaseOrderCreate:
+      type: object
+      required: [company_id, supplier_id, warehouse_id, po_number, po_date, currency_code]
+      properties:
+        company_id:
+          type: integer
+        supplier_id:
+          type: integer
+        warehouse_id:
+          type: integer
+        po_number:
+          type: string
+        po_date:
+          type: string
+          format: date
+        currency_code:
+          type: string
+    SalesOrderCreate:
+      type: object
+      required: [company_id, customer_name, warehouse_id, so_number, so_date, currency_code]
+      properties:
+        company_id:
+          type: integer
+        customer_id:
+          type: integer
+          nullable: true
+        customer_name:
+          type: string
+        warehouse_id:
+          type: integer
+        warehouse_code_snapshot:
+          type: string
+        warehouse_name_snapshot:
+          type: string
+        so_number:
+          type: string
+        so_date:
+          type: string
+          format: date
+        currency_code:
+          type: string
+    GoodsReceiveNoteCreate:
+      type: object
+      required: [company_id, grn_number, warehouse_id, supplier_id, received_date]
+      properties:
+        company_id:
+          type: integer
+        grn_number:
+          type: string
+        po_id:
+          type: integer
+          nullable: true
+        warehouse_id:
+          type: integer
+        supplier_id:
+          type: integer
+        received_date:
+          type: string
+          format: date
+    GrnReceiveItem:
+      type: object
+      required: [po_item_id, item_id, quantity_received, unit_cost]
+      properties:
+        po_item_id:
+          type: integer
+        item_id:
+          type: integer
+        batch_id:
+          type: integer
+          nullable: true
+        quantity_received:
+          type: number
+          format: float
+        unit_cost:
+          type: number
+          format: float
+    DeliveryNoteCreate:
+      type: object
+      required: [company_id, so_id, dn_number, warehouse_id, delivery_date]
+      properties:
+        company_id:
+          type: integer
+        so_id:
+          type: integer
+        dn_number:
+          type: string
+        warehouse_id:
+          type: integer
+        delivery_date:
+          type: string
+          format: date
+        delivered_by:
+          type: integer
+          nullable: true
+    DeliveryPackItem:
+      type: object
+      required: [so_item_id, item_id, quantity]
+      properties:
+        so_item_id:
+          type: integer
+        item_id:
+          type: integer
+        batch_id:
+          type: integer
+          nullable: true
+        quantity:
+          type: number
+          format: float
+    StockTransferCreate:
+      type: object
+      required: [company_id, transfer_number, from_warehouse_id, to_warehouse_id, transfer_date]
+      properties:
+        company_id:
+          type: integer
+        transfer_number:
+          type: string
+        from_warehouse_id:
+          type: integer
+        to_warehouse_id:
+          type: integer
+        transfer_date:
+          type: string
+          format: date
+    StockTransferReceive:
+      type: object
+      properties:
+        items:
+          type: object
+          additionalProperties:
+            type: number
+            format: float
+    StockAdjustmentCreate:
+      type: object
+      required: [company_id, warehouse_id, adjustment_number, adjustment_date]
+      properties:
+        company_id:
+          type: integer
+        warehouse_id:
+          type: integer
+        adjustment_number:
+          type: string
+        adjustment_date:
+          type: string
+          format: date
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: OK
+  /auth/login:
+    post:
+      summary: Login
+      security: []
+      responses:
+        '200':
+          description: Authenticated
+  /auth/logout:
+    post:
+      summary: Logout
+      responses:
+        '200':
+          description: Logged out
+  /purchase-orders:
+    get:
+      summary: List purchase orders
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create purchase order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderCreate'
+      responses:
+        '201':
+          description: Created
+  /purchase-orders/{id}/approve:
+    post:
+      summary: Approve purchase order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Approved
+  /goods-receive-notes:
+    post:
+      summary: Create GRN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsReceiveNoteCreate'
+      responses:
+        '201':
+          description: Created
+  /goods-receive-notes/{id}/receive-item:
+    post:
+      summary: Receive GRN item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrnReceiveItem'
+      responses:
+        '200':
+          description: Received
+  /sales-orders:
+    get:
+      summary: List sales orders
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create sales order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrderCreate'
+      responses:
+        '201':
+          description: Created
+  /sales-orders/{id}/confirm:
+    post:
+      summary: Confirm sales order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Confirmed
+  /delivery-notes:
+    post:
+      summary: Create delivery note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryNoteCreate'
+      responses:
+        '201':
+          description: Created
+  /delivery-notes/{id}/pack-item:
+    post:
+      summary: Pack delivery item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryPackItem'
+      responses:
+        '200':
+          description: Packed
+  /stock-transfers:
+    post:
+      summary: Create stock transfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferCreate'
+      responses:
+        '201':
+          description: Created
+  /stock-transfers/{id}/ship:
+    post:
+      summary: Ship stock transfer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Shipped
+  /stock-transfers/{id}/receive:
+    post:
+      summary: Receive stock transfer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferReceive'
+      responses:
+        '200':
+          description: Received
+  /stock-adjustments:
+    post:
+      summary: Create stock adjustment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentCreate'
+      responses:
+        '201':
+          description: Created
+  /stock-adjustments/{id}/approve:
+    post:
+      summary: Approve stock adjustment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Approved
+  /reports/stock-summary:
+    get:
+      summary: Stock summary report
+      responses:
+        '200':
+          description: OK
+  /reports/stock-movement:
+    get:
+      summary: Stock movement report
+      responses:
+        '200':
+          description: OK
+  /reports/vat-summary:
+    get:
+      summary: VAT summary report
+      responses:
+        '200':
+          description: OK

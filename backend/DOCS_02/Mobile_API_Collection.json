@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "Inventory Management System - Mobile API",
+    "description": "Mobile-ready API endpoints for Dashboard and Inventory Management",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Dashboard APIs",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats"]
+            },
+            "description": "Get overview statistics including total items, pending orders, low stock count, and stock value. Perfect for dashboard overview screen in mobile apps."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/dashboard/stats",
+                  "host": ["{{base_url}}"],
+                  "path": ["dashboard", "stats"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"total_items\": 25,\n  \"pending_orders\": 3,\n  \"low_stock_count\": 0,\n  \"stock_value\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Recent Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/recent-transactions?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "recent-transactions"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of transactions to return (default: 10)"
+                }
+              ]
+            },
+            "description": "Get list of recent purchase orders and sales orders. Use for activity feed in mobile app."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/dashboard/recent-transactions?limit=10",
+                  "host": ["{{base_url}}"],
+                  "path": ["dashboard", "recent-transactions"],
+                  "query": [{"key": "limit", "value": "10"}]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"PO-2026-002\",\n    \"type\": \"Purchase Order\",\n    \"party\": \"Office Solutions\",\n    \"date\": \"2026-02-02\",\n    \"amount\": 0,\n    \"status\": \"Draft\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Warehouse Stock Distribution",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/warehouse-stock",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "warehouse-stock"]
+            },
+            "description": "Get stock quantity distribution across all warehouses. Perfect for creating bar charts or pie charts in mobile dashboard."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/dashboard/warehouse-stock",
+                  "host": ["{{base_url}}"],
+                  "path": ["dashboard", "warehouse-stock"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"warehouse\": \"Main Warehouse\",\n    \"stock\": 15000\n  },\n  {\n    \"warehouse\": \"Secondary Storage\",\n    \"stock\": 8500\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Low Stock Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/low-stock-items?limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "low-stock-items"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Number of items to return (default: 10)"
+                }
+              ]
+            },
+            "description": "Get items that are below their reorder level. Use for alerts and notifications in mobile app."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/dashboard/low-stock-items?limit=5",
+                  "host": ["{{base_url}}"],
+                  "path": ["dashboard", "low-stock-items"],
+                  "query": [{"key": "limit", "value": "5"}]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"item\": \"ITEM-001 - Notebook A4\",\n    \"current\": 25,\n    \"min\": 50,\n    \"unit\": \"PCS\"\n  }\n]"
+            }
+          ]
+        }
+      ],
+      "description": "Dashboard APIs optimized for mobile app integration. All endpoints return JSON and support CORS."
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "API Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats"]
+            },
+            "description": "Use this endpoint to check if API is accessible from your mobile app"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Add any global pre-request scripts here",
+          "console.log('Making request to: ' + pm.request.url);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test scripts",
+          "pm.test('Status code is 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test('Response is JSON', function () {",
+          "    pm.response.to.be.json;",
+          "});"
+        ]
+      }
+    }
+  ]
+}
